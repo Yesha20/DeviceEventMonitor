@@ -1,0 +1,31 @@
+<resources>
+    <string name="app_name">DeviceEventMonitor</string>
+    <string name="monitoring_active">Monitoring Active</string>
+    <string name="monitoring_stopped">Monitoring Stopped</string>
+    <string name="total_events">Total Events</string>
+    <string name="warnings">Warnings</string>
+    <string name="start_monitoring">Start Monitoring</string>
+    <string name="stop_monitoring">Stop Monitoring</string>
+    <string name="recent_events">Recent Events</string>
+    <string name="clear_events">Clear Events</string>
+    <string name="no_events_received">No events received yet.</string>
+    <string name="stop_monitoring_title">Stop Monitoring?</string>
+    <string name="stop_monitoring_confirmation">Are you sure you want to stop device monitoring?</string>
+    <string name="cancel">Cancel</string>
+    <string name="info">INFO</string>
+    <string name="warning">WARNING</string>
+    <string name="error">ERROR</string>
+    <string name="event_device_connected">Device connection established</string>
+    <string name="event_sensor_reading">Sensor reading received</string>
+    <string name="event_status_updated">Device status updated</string>
+    <string name="event_temperature_warning">Temperature threshold approaching</string>
+    <string name="event_low_battery">Battery level is low</string>
+    <string name="event_unexpected_response">Unexpected device response</string>
+    <string name="event_communication_timeout">Communication timeout detected</string>
+    <string name="notification_channel_name">Device Monitoring</string>
+    <string name="notification_channel_description">Shows the current device monitoring status</string>
+    <string name="notification_title">Device Event Monitor</string>
+    <string name="notification_active_message">Device monitoring is active</string>
+    <string name="notification_stop_action">Stop Monitoring</string>
+    <string name="notification_permission_denied">Notification permission denied. Monitoring may continue, but its notification may not appear in the notification drawer.</string>
+</resources>
