@@ -8,7 +8,7 @@
     <string name="stop_monitoring">Stop Monitoring</string>
     <string name="recent_events">Recent Events</string>
     <string name="clear_events">Clear Events</string>
-    <string name="no_events_received">No events received yet.</string>
+    <string name="no_events_received">No new events received yet.</string>
     <string name="stop_monitoring_title">Stop Monitoring?</string>
     <string name="stop_monitoring_confirmation">Are you sure you want to stop device monitoring?</string>
     <string name="cancel">Cancel</string>
