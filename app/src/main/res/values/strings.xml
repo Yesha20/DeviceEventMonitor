@@ -1,5 +1,5 @@
 <resources>
-    <string name="app_name">DeviceEventMonitor</string>
+    <string name="app_name">Device Event Monitor</string>
     <string name="monitoring_active">Monitoring Active</string>
     <string name="monitoring_stopped">Monitoring Stopped</string>
     <string name="total_events">Total Events</string>
