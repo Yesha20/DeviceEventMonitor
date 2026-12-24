@@ -17,6 +17,10 @@ import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import org.koin.core.module.dsl.viewModel
 import org.koin.dsl.module
+import androidx.room.Room
+import com.yesha.deviceeventmonitor.data.local.DeviceEventDatabase
+import com.yesha.deviceeventmonitor.data.local.DeviceEventDao
+import org.koin.android.ext.koin.androidContext
 
 /**
  * Defines application dependencies and their lifecycle scopes using Koin.
@@ -28,6 +32,20 @@ val appModule = module {
         Dispatchers.IO
     }
 
+    // Room Database: provides persistent event storage.
+    single<DeviceEventDatabase> {
+        Room.databaseBuilder(
+            androidContext(),
+            DeviceEventDatabase::class.java,
+            "device_event_database"
+        ).build()
+    }
+
+// Provides the DAO used to access event records.
+    single<DeviceEventDao> {
+        get<DeviceEventDatabase>().deviceEventDao()
+    }
+
     // Data layer: shared data sources and event retention configuration.
     single {
         EventRetentionConfig()
@@ -35,6 +53,7 @@ val appModule = module {
 
     single {
         EventHistoryDataSource(
+            deviceEventDao = get(),
             retentionConfig = get(),
             currentTimeMillis = System::currentTimeMillis
         )

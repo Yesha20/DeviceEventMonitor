@@ -18,6 +18,7 @@ import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Before
 import org.junit.Test
+import io.mockk.coVerify
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class DeviceEventRepositoryImplTest {
@@ -118,7 +119,7 @@ class DeviceEventRepositoryImplTest {
 
         advanceTimeBy(100)
 
-        verify(exactly = 1) {
+        coVerify(timeout = 1_000, exactly = 1) {
             eventHistoryDataSource.addEvent(event)
         }
     }
@@ -137,7 +138,7 @@ class DeviceEventRepositoryImplTest {
         repository.startMonitoring()
         repository.clearEvents()
 
-        verify(exactly = 1) {
+        coVerify(timeout = 1_000, exactly = 1) {
             eventHistoryDataSource.clearEvents()
         }
 

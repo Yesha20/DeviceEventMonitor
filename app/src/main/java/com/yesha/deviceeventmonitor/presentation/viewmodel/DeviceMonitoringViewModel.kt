@@ -2,6 +2,7 @@ package com.yesha.deviceeventmonitor.presentation.viewmodel
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.yesha.deviceeventmonitor.domain.model.DeviceEvent
 import com.yesha.deviceeventmonitor.domain.model.EventSeverity
 import com.yesha.deviceeventmonitor.domain.usecase.ClearEventsUseCase
 import com.yesha.deviceeventmonitor.domain.usecase.ObserveDeviceEventsUseCase
@@ -27,6 +28,8 @@ class DeviceMonitoringViewModel(
 
     private val receivedEventIds = mutableSetOf<String>()
 
+    private var allEvents: List<DeviceEvent> = emptyList()
+
     private var totalEventsReceived = 0
     private var warningCount = 0
 
@@ -42,6 +45,8 @@ class DeviceMonitoringViewModel(
         viewModelScope.launch {
             observeDeviceEventsUseCase().collect { events ->
 
+                allEvents = events
+
                 val newEvents = events.filter { event ->
                     receivedEventIds.add(event.id)
                 }
@@ -54,7 +59,12 @@ class DeviceMonitoringViewModel(
 
                 _uiState.update { currentState ->
                     currentState.copy(
-                        events = events.asReversed(),
+                        events = allEvents
+                            .filter { event ->
+                                currentState.selectedSeverity == null ||
+                                        event.severity == currentState.selectedSeverity
+                            }
+                            .asReversed(),
                         totalEventsReceived = totalEventsReceived,
                         warningCount = warningCount
                     )
@@ -85,5 +95,20 @@ class DeviceMonitoringViewModel(
         warningCount = 0
 
         clearEventsUseCase()
+    }
+    /**
+     * Updates the selected severity filter and refreshes visible events immediately.
+     */
+    fun updateSeverityFilter(severity: EventSeverity?) {
+        _uiState.update { currentState ->
+            currentState.copy(
+                selectedSeverity = severity,
+                events = allEvents
+                    .filter { event ->
+                        severity == null || event.severity == severity
+                    }
+                    .asReversed()
+            )
+        }
     }
 }

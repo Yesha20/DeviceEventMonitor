@@ -83,9 +83,11 @@ class DeviceEventRepositoryImpl(
     }
 
     /**
-     * Clears retained history without stopping monitoring.
+     * Clears event history
      */
     override fun clearEvents() {
-        eventHistoryDataSource.clearEvents()
+        repositoryScope.launch {
+            eventHistoryDataSource.clearEvents()
+        }
     }
 }

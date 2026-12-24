@@ -31,6 +31,10 @@ import com.yesha.deviceeventmonitor.presentation.components.MonitoringStatusIndi
 import com.yesha.deviceeventmonitor.presentation.components.StopMonitoringDialog
 import com.yesha.deviceeventmonitor.presentation.viewmodel.DeviceMonitoringViewModel
 import org.koin.androidx.compose.koinViewModel
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.material3.FilterChip
+import com.yesha.deviceeventmonitor.domain.model.EventSeverity
 
 /**
  * Displays device monitoring status, event statistics, controls, and recent events.
@@ -121,10 +125,44 @@ fun DeviceMonitoringScreen(
                     }
                 }
 
+                // Allows users to filter events by severity.
+                item {
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .horizontalScroll(rememberScrollState()),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        FilterChip(
+                            selected = uiState.selectedSeverity == null,
+                            onClick = {
+                                viewModel.updateSeverityFilter(null)
+                            },
+                            label = { Text("All") }
+                        )
+
+                        EventSeverity.entries.forEach { severity ->
+                            FilterChip(
+                                selected = uiState.selectedSeverity == severity,
+                                onClick = {
+                                    viewModel.updateSeverityFilter(severity)
+                                },
+                                label = {
+                                    Text(severity.name)
+                                }
+                            )
+                        }
+                    }
+                }
+
                 if (uiState.events.isEmpty()) {
                     item {
                         Text(
-                            text = stringResource(R.string.no_events_received),
+                            text = if (uiState.selectedSeverity == null) {
+                                stringResource(R.string.no_events_received)
+                            } else {
+                                "No events found for ${uiState.selectedSeverity?.name}"
+                            },
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             modifier = Modifier.padding(vertical = 24.dp)
                         )
