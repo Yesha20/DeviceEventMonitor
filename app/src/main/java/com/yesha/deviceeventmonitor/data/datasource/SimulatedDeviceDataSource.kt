@@ -8,9 +8,11 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flow
 import java.util.concurrent.atomic.AtomicLong
+import kotlin.random.Random
+import kotlin.time.Duration.Companion.milliseconds
 
 /**
- * Generates simulated device events at regular intervals.
+ * Generates simulated device events at random intervals.
  */
 class SimulatedDeviceDataSource {
 
@@ -29,12 +31,12 @@ class SimulatedDeviceDataSource {
     )
 
     /**
-     * Emits a new simulated device event every minute.
+     * Emits a new simulated device event every 2–3 seconds.
      */
     fun observeDeviceEvents(): Flow<DeviceEvent> = flow {
         while (true) {
-            // Wait one minute before generating the next event.
-            delay(EVENT_INTERVAL_MILLIS)
+            // Wait for a random interval between 2 and 3 seconds.
+            delay(Random.nextLong(MIN_EVENT_INTERVAL_MILLIS, MAX_EVENT_INTERVAL_MILLIS + 1).milliseconds)
 
             val (eventType, severity) = generateEventDetails()
 
@@ -57,6 +59,7 @@ class SimulatedDeviceDataSource {
     }
 
     companion object {
-        private const val EVENT_INTERVAL_MILLIS = 60_000L
+        private const val MIN_EVENT_INTERVAL_MILLIS = 2_000L
+        private const val MAX_EVENT_INTERVAL_MILLIS = 3_000L
     }
 }
