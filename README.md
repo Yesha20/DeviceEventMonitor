@@ -1,223 +1,296 @@
 # DeviceEventMonitor
 
-An Android application built with Kotlin and Jetpack Compose to simulate, monitor, and display device events using Clean Architecture and MVVM.
+An Android application built using **Kotlin, Jetpack Compose, Clean Architecture, MVVM, Kotlin Coroutines, Flow, Room Database, and Koin**.
+
+The application simulates a device that asynchronously generates events and displays them in real time. Users can start or stop monitoring, filter events by severity, clear event history, and retain events across application restarts using Room Database.
 
 ## Features
 
-- Start and stop device event monitoring.
-- Generates simulated device events at random intervals of **2–3 seconds** while monitoring is active.
-- Generates the first event after an initial 2–3-second delay.
-- Appends new events to existing event history without replacing previous events.
-- Displays event ID, type, severity, and timestamp.
-- Supports INFO, WARNING, and ERROR severity levels.
-- Provides severity-based filtering: All, INFO, WARNING, and ERROR.
-- Displays newest events first.
-- Shows total events received and warning count independently of the selected filter.
-- Supports background monitoring through an Android Foreground Service.
-- Provides a persistent notification with a Stop action.
-- Supports clearing event history.
-- Persists event history using Room Database.
-- Automatically removes expired events and enforces event retention limits.
-
-## Application Workflow
-
-1. User taps **Start Monitoring**.
-2. The application starts the Foreground Service.
-3. The simulated data source waits 2–3 seconds before generating the first event.
-4. New events are generated at random intervals of 2–3 seconds while monitoring remains active.
-5. Each event is appended to the existing event history.
-6. Events are persisted in Room Database.
-7. The UI automatically updates with the newest event displayed first.
-8. Total event and warning counts are updated.
-9. Users can filter displayed events by All, INFO, WARNING, or ERROR severity.
-10. Filtering is performed in memory and does not modify stored database records.
-11. Monitoring continues when the application is minimized or the screen is locked, subject to Android restrictions.
-12. The user can stop monitoring from the application or notification.
-13. The user can clear event history without stopping monitoring.
-
-## Event Details
-
-Each generated event contains:
-
-- **Event ID:** Unique identifier for the event.
-- **Event Type:** Represents the device activity or condition.
-- **Severity:** INFO, WARNING or ERROR.
-- **Timestamp:** Time at which the event was generated.
-
-### Supported Event Types
-
-| Event Type | Severity |
-|---|---|
-| DEVICE_CONNECTED | INFO |
-| SENSOR_READING | INFO |
-| STATUS_UPDATED | INFO |
-| TEMPERATURE_WARNING | WARNING |
-| LOW_BATTERY | WARNING |
-| UNEXPECTED_RESPONSE | ERROR |
-| COMMUNICATION_TIMEOUT | ERROR |
-
-## Severity Filtering
-
-The application provides four filter options:
-
-- **All:** Displays events of every severity.
-- **INFO:** Displays informational events only.
-- **WARNING:** Displays warning events only.
-- **ERROR:** Displays error events only.
-
-Filtering is performed on the in-memory event list in the ViewModel.
-
-- Changing filters does not trigger additional database queries.
-- Filtering does not delete or modify persisted events.
-- Selecting All restores the complete event list.
-- Event statistics remain independent of the selected filter.
-
-## Event Retention
-
-- Maximum events retained: 500.
-- Maximum event age: 24 hours.
-- Automatic cleanup interval: 5 minutes.
-- Expired events are also checked when a new event is added.
-- Maximum event count is enforced after insertion and during cleanup.
-- Events are displayed newest first.
-- Event history is persisted in Room Database and remains available after application process termination.
+- **Asynchronous Event Generation:** Simulates device events at random intervals of 2–3 seconds.
+- **Real-Time Monitoring:** Displays incoming events using Kotlin Flow.
+- **Start and Stop Monitoring:** Allows users to control device monitoring.
+- **Background Monitoring:** Uses an Android foreground service to support monitoring while the application is in the background.
+- **Event Severity:** Supports INFO, WARNING, and ERROR event levels.
+- **Severity Filtering:** Filter events using All, INFO, WARNING, and ERROR options.
+- **Event Counters:** Displays the total number of events received and warning count.
+- **Room Database Persistence:** Stores events locally so that event history survives application restarts.
+- **Event Retention:** Maintains a maximum of 500 events and removes events older than 24 hours.
+- **Periodic Cleanup:** Performs expired-event cleanup every 5 minutes.
+- **Clear Events:** Allows users to clear stored event history.
+- **Dependency Injection:** Uses Koin for dependency management.
+- **Unit and Instrumented Testing:** Includes tests for application logic and Room database operations.
 
 ## Tech Stack
 
-- Kotlin
-- Jetpack Compose
-- Material 3
-- MVVM
-- Clean Architecture
-- Koin Dependency Injection
-- Kotlin Coroutines and Flow
-- StateFlow
-- Room Database
-- Android Foreground Service
-- JUnit
-- MockK
-- Turbine
-- Coroutines Test
+| Technology | Purpose |
+|---|---|
+| Kotlin | Primary programming language |
+| Jetpack Compose | Declarative UI |
+| Clean Architecture | Separation of responsibilities |
+| MVVM | Presentation architecture |
+| Kotlin Coroutines | Asynchronous operations |
+| Kotlin Flow | Reactive event streams |
+| StateFlow | Observable UI state |
+| Room Database | Local event persistence |
+| Koin | Dependency injection |
+| JUnit | Unit testing |
+| MockK | Dependency mocking |
+| Turbine | Flow testing |
+| AndroidX Test | Instrumented testing |
+| KSP | Room annotation processing |
 
 ## Architecture
 
-The application follows Clean Architecture with three main layers.
+The application follows Clean Architecture with MVVM.
 
-### Presentation Layer
+### 1. Presentation Layer
 
-- Jetpack Compose UI components.
-- DeviceMonitoringScreen.
-- DeviceMonitoringViewModel.
-- UI state management using StateFlow.
-- Severity-based event filtering.
+Responsible for displaying the monitoring interface and handling user interactions.
 
-### Domain Layer
+Components:
+- `DeviceMonitoringScreen` – Jetpack Compose UI.
+- `DeviceMonitoringViewModel` – Manages UI state and user actions.
+- `DeviceMonitoringUiState` – Represents the current screen state.
 
-- DeviceEvent and event-related models.
-- DeviceEventRepository interface.
-- Use cases for starting, stopping, observing and clearing events.
+### 2. Domain Layer
 
-### Data Layer
+Contains the application's business logic and contracts.
 
-- SimulatedDeviceDataSource for generating device events.
-- EventHistoryDataSource for managing event history.
-- Room Database for persistent event storage.
-- DeviceEventEntity for mapping domain events to database records.
-- DeviceEventDao for database operations.
-- DeviceEventDatabase for Room configuration.
-- EventCleanupManager for periodic cleanup.
-- DeviceEventRepositoryImpl for coordinating event generation and storage.
+Components:
+- `DeviceEvent` – Domain model representing a device event.
+- `DeviceEventRepository` – Repository contract.
+- Use cases – Encapsulate application operations such as starting monitoring, stopping monitoring, observing events, and clearing events.
+
+### 3. Data Layer
+
+Responsible for event generation, persistence, and repository implementation.
+
+Components:
+- `SimulatedDeviceDataSource` – Generates simulated device events.
+- `EventHistoryDataSource` – Manages event history using Room.
+- `EventCleanupManager` – Handles periodic event cleanup.
+- `EventRetentionConfig` – Defines event retention policies.
+- `DeviceEventRepositoryImpl` – Implements the domain repository contract.
+
+### 4. Dependency Injection
+
+Koin is used to provide dependencies across application layers, including repositories, data sources, use cases, Room database components, and ViewModels.
 
 ## Project Structure
 
 ```text
 com.yesha.deviceeventmonitor/
+│
 ├── data/
+│   │
 │   ├── datasource/
 │   │   ├── EventCleanupManager.kt
 │   │   ├── EventHistoryDataSource.kt
 │   │   ├── EventRetentionConfig.kt
 │   │   └── SimulatedDeviceDataSource.kt
-│   ├── local/
-│   │   ├── DeviceEventDao.kt
-│   │   ├── DeviceEventDatabase.kt
-│   │   └── DeviceEventEntity.kt
+│   │
+│   ├── local/                         
+│   │   ├── DeviceEventEntity.kt      
+│   │   ├── DeviceEventDao.kt          
+│   │   └── DeviceEventDatabase.kt     
+│   │
 │   └── repository/
 │       └── DeviceEventRepositoryImpl.kt
+│
 ├── domain/
 │   ├── model/
 │   │   └── DeviceEvent.kt
 │   ├── repository/
 │   │   └── DeviceEventRepository.kt
 │   └── usecase/
+│
 ├── presentation/
 │   ├── components/
 │   ├── screen/
+│   │   └── DeviceMonitoringScreen.kt
 │   ├── state/
+│   │   └── DeviceMonitoringUiState.kt
 │   └── viewmodel/
+│       └── DeviceMonitoringViewModel.kt
+│
 ├── service/
 │   └── DeviceMonitoringService.kt
+│
 ├── di/
 │   └── AppModule.kt
+│
 ├── MainActivity.kt
 └── DeviceEventMonitorApp.kt
 ```
+
+## Room Database Implementation
+
+Room Database is used for persistent local storage of device events.
+
+The implementation consists of three main components:
+
+### DeviceEventEntity
+
+Represents the database table used to store device events.
+
+- Maps the domain event model to a database entity.
+- Stores event ID, event type, severity, and timestamp.
+- Provides mapping functions to convert between domain models and database entities.
+
+### DeviceEventDao
+
+Defines database operations using Room annotations.
+
+Supported operations:
+- Insert or replace an event.
+- Observe all events using Kotlin Flow.
+- Clear all stored events.
+- Delete events older than a specified timestamp.
+- Remove events exceeding the configured retention limit.
+
+### DeviceEventDatabase
+
+Defines the Room database configuration and provides access to the `DeviceEventDao`.
+
+The database is initialized through Koin and uses the database name:
+
+`device_event_database`
+
+### Event Persistence Flow
+
+```text
+SimulatedDeviceDataSource
+          |
+          v
+DeviceEventRepositoryImpl
+          |
+          v
+EventHistoryDataSource
+          |
+          v
+DeviceEventDao
+          |
+          v
+Room Database
+          |
+          v
+Kotlin Flow
+          |
+          v
+DeviceEventViewModel
+          |
+          v
+Jetpack Compose UI
+```
+
+Room's observable Flow allows the application to react to database changes and update the UI automatically.
+
+## Event Generation
+
+The simulated device generates events asynchronously using Kotlin Coroutines.
+
+- Events are generated at random intervals between 2 and 3 seconds.
+- Each event contains a unique ID, event type, severity, and timestamp.
+- Event severity can be INFO, WARNING, or ERROR.
+- Monitoring can be started and stopped by the user.
+
+## Event Filtering
+
+Users can filter displayed events by severity:
+
+- All
+- INFO
+- WARNING
+- ERROR
+
+Filtering is performed in the ViewModel using the in-memory event collection.
+
+The selected filter only affects the displayed events. It does not delete or modify records in the Room database.
+
+Event counters remain independent of the selected severity filter.
+
+## Event Retention and Cleanup
+
+The application implements configurable event retention policies through `EventRetentionConfig`.
+
+| Configuration | Value |
+|---|---|
+| Maximum stored events | 500 |
+| Maximum event age | 24 hours |
+| Cleanup interval | 5 minutes |
+
+The `EventCleanupManager` periodically triggers cleanup operations.
+
+Expired events are removed, and the maximum event count is maintained to prevent unlimited database growth.
 
 ## Dependency Injection
 
 Koin is used for dependency injection.
 
-- Data sources, database, DAO and repository are registered as singletons.
-- Use cases are registered as factories.
-- ViewModel dependencies are provided through Koin.
-- Shared repository instances ensure that the Activity and Foreground Service access the same monitoring state and event history.
+The application module provides dependencies for:
+
+- Room Database
+- DeviceEventDao
+- EventHistoryDataSource
+- SimulatedDeviceDataSource
+- DeviceEventRepository
+- Use cases
+- ViewModels
+
+This keeps dependency creation separate from business logic and improves testability.
 
 ## Testing
+
+The project includes unit tests and Android instrumented tests.
 
 ### Unit Tests
 
 Unit tests cover:
+- Event history operations.
+- Event retention and cleanup logic.
+- Repository operations.
+- ViewModel state management.
+- Monitoring start and stop behaviour.
+- Event filtering and counters.
 
-- Event history management and retention.
-- Adding and clearing events.
-- Expired event cleanup.
-- Repository monitoring operations.
-- Duplicate monitoring prevention.
-- Event collection and clearing.
-- ViewModel state updates and statistics.
-- Event ordering and warning count calculations.
-- Predefined mock event handling.
+Testing libraries:
+- JUnit
+- MockK
+- Kotlin Coroutines Test
+- Turbine
 
 ### Room Instrumented Tests
 
-Android instrumented tests verify actual Room database operations:
+Room database tests use an in-memory database and a file-backed database where persistence needs to be verified.
 
-- Event insertion and retrieval.
-- Clearing database records.
-- Event persistence after closing and reopening the database.
-
-### Mock Event Testing
-
-A `MockDeviceEventFactory` generates predefined test events covering INFO, WARNING and ERROR severities.
-
-These mock events are used in unit tests to verify event handling without waiting for the production event-generation interval.
-
-Mock data is maintained separately from production event generation.
+Scenarios include:
+- Inserting and retrieving events.
+- Clearing all stored events.
+- Verifying event persistence after closing and reopening the database.
 
 ## Build and Run
 
-1. Clone the repository.
-2. Open the project in Android Studio.
-3. Sync Gradle.
-4. Run the application on an Android device or emulator.
-
-Run unit tests and build the application:
+Clone the repository:
 
 ```bash
-./gradlew clean testDebugUnitTest assembleDebug
+git clone https://github.com/Yesha20/DeviceEventMonitor.git
 ```
 
-Run Android instrumented tests on a connected device or emulator:
+Open the project in Android Studio and allow Gradle synchronization to complete.
+
+Build the application:
+
+```bash
+./gradlew assembleDebug
+```
+
+Run unit tests:
+
+```bash
+./gradlew testDebugUnitTest
+```
+
+Run Android instrumented tests with an emulator or connected device:
 
 ```bash
 ./gradlew connectedDebugAndroidTest
@@ -229,48 +302,25 @@ Install the debug application:
 ./gradlew installDebug
 ```
 
-## Design Principles
+## Design Decisions
 
-- Single Responsibility Principle.
-- Open/Closed Principle.
-- Liskov Substitution Principle.
-- Interface Segregation Principle.
-- Dependency Inversion Principle.
-- Separation of concerns.
-- Repository and Use Case patterns.
-- Dependency injection using Koin.
-
-## Technical Decisions and Limitations
-
-### Foreground Service
-
-The application uses an Android Foreground Service with the `specialUse` service type to support continuous device event monitoring when the application is minimized or the screen is locked.
-
-A persistent notification is displayed while monitoring is active, allowing users to stop monitoring directly from the notification.
-
-The `specialUse` service type is subject to Android platform restrictions and Google Play policies. Its eligibility must be reviewed before production distribution.
-
-### Event Storage
-
-Room Database is used for persistent event history.
-
-- Events are stored locally using Room.
-- Room Flow exposes database changes to the data layer.
-- The ViewModel observes event history and updates the UI.
-- Event history remains available after application process termination.
-- Event retention policies limit stored event history to 500 events and a maximum age of 24 hours.
-
-### Design Rationale
-
-Room Database was introduced to provide persistent event storage while maintaining the existing Clean Architecture boundaries.
-
-The repository abstraction keeps database implementation details separate from the domain and presentation layers.
-
-Severity filtering is performed in the ViewModel using the in-memory event list. This avoids unnecessary database queries when users switch between severity filters.
+- **Clean Architecture:** Separates business logic, data operations, and UI responsibilities.
+- **MVVM:** Keeps UI state and presentation logic outside composable functions.
+- **Coroutines and Flow:** Supports asynchronous event generation and reactive data observation.
+- **Room Database:** Provides structured local persistence instead of relying on in-memory storage.
+- **Repository Pattern:** Separates data access from domain logic.
+- **Koin:** Simplifies dependency management.
+- **Event Retention:** Prevents unbounded database growth.
+- **ViewModel Filtering:** Keeps severity filtering independent of database operations.
 
 ## Future Enhancements
 
 - Integration with real hardware or Bluetooth devices.
-- Export event logs.
-- Support for multiple devices.
-- Improved event analytics and monitoring dashboards.
+- Exporting event logs.
+- Support for multiple monitored devices.
+- Advanced event search and analytics.
+- Additional monitoring and reporting capabilities.
+
+## Repository
+
+GitHub: https://github.com/Yesha20/DeviceEventMonitor
